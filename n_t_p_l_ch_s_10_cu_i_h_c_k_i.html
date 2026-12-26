@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Lịch Sử 10 - THPT Trần Quý Cáp</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phông chữ Inter hỗ trợ tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Logo / Tiêu đề -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="text-base font-bold text-slate-900 leading-tight">Lịch Sử 10 - Cuối HK I</h1>
+                    <p class="text-xs text-slate-500 font-medium">THPT Trần Quý Cáp - Đà Nẵng</p>
+                </div>
+            </div>
+
+            <!-- Menu điều hướng -->
+            <nav class="flex items-center gap-1 sm:gap-2">
+                <button id="nav-home" onclick="app.navigate('home')" class="px-3 py-2 rounded-xl text-sm font-semibold transition-colors bg-indigo-50 text-indigo-700">
+                    Trang chủ
+                </button>
+                <button id="nav-history" onclick="app.navigate('history')" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+                    <span>Lịch sử thi</span>
+                    <span id="history-badge" class="hidden bg-indigo-100 text-indigo-700 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- Đồng hồ đếm giờ (chỉ hiện khi đang thi) -->
+            <div id="header-timer" class="hidden items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1.5 rounded-xl font-mono text-sm font-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="timer-display">00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VIEW 1: TRANG CHỦ -->
+        <section id="view-home" class="space-y-6">
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-indigo-200/50 relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-blue-400/20 rounded-full blur-2xl"></div>
+                <div class="relative z-10 max-w-3xl">
+                    <div class="flex flex-wrap items-center gap-2 mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-sm">
+                            📚 Bộ đề THPT Trần Quý Cáp (35 MCQ + 8 Đúng/Sai)
+                        </span>
+                        <span id="home-progress-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-xs font-semibold backdrop-blur-sm">
+                            Đã ôn 0/35 câu MCQ • 0/8 câu Đúng/Sai
+                        </span>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                        Ôn tập trắc nghiệm Lịch sử lớp 10
+                    </h2>
+                    <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-6">
+                        Mỗi lần thi gồm <strong>15 câu nhiều lựa chọn</strong> và <strong>4 câu Đúng/Sai</strong>. Hệ thống tự động <strong>ưu tiên chọn các câu CHƯA LÀM</strong> theo vòng lặp để mỗi lần thi đều là những câu hỏi khác nhau thực sự, đồng thời đảo vị trí đáp án A/B/C/D.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="app.startNewExam()" class="px-6 py-3.5 bg-white text-indigo-700 hover:bg-blue-50 rounded-2xl font-bold text-sm sm:text-base shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                            </svg>
+                            Bắt đầu làm đề mới (Ưu tiên câu chưa làm)
+                        </button>
+                        <button onclick="app.confirmResetCycle()" class="px-5 py-3.5 bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white rounded-2xl font-semibold text-sm sm:text-base backdrop-blur-sm transition-all">
+                            Reset vòng lặp câu hỏi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thống kê tiến độ vòng lặp ngân hàng đề -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900">Tiến độ Phần I (35 câu MCQ)</h3>
+                        <span id="cycle-mcq-text" class="text-sm font-bold text-blue-600">0/35</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-3">
+                        <div id="cycle-mcq-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="cycle-mcq-hint" class="text-xs text-slate-500">Còn 35 câu chưa ôn trong vòng lặp hiện tại.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900">Tiến độ Phần II (8 câu Đúng/Sai)</h3>
+                        <span id="cycle-tf-text" class="text-sm font-bold text-indigo-600">0/8</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-3">
+                        <div id="cycle-tf-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="cycle-tf-hint" class="text-xs text-slate-500">Còn 8 câu chưa ôn trong vòng lặp hiện tại.</p>
+                </div>
+            </div>
+
+            <!-- Quy tắc chấm điểm chuẩn THPT 2025 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-4">Cơ cấu điểm số (Chuẩn THPT 2025 - Thang điểm 10.0)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+                    <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100">
+                        <p class="font-bold text-blue-900 mb-1">Phần I: 15 câu Nhiều lựa chọn (Tối đa 6.0 điểm)</p>
+                        <p>Mỗi câu trả lời đúng được <strong>0.4 điểm</strong>.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                        <p class="font-bold text-indigo-900 mb-1">Phần II: 4 câu Đúng/Sai (Tối đa 4.0 điểm)</p>
+                        <p>Mỗi câu tối đa <strong>1.0 điểm</strong>: đúng 1 ý = <strong>0.1đ</strong>, 2 ý = <strong>0.25đ</strong>, 3 ý = <strong>0.5đ</strong>, 4 ý = <strong>1.0đ</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: PHÒNG THI / XEM LẠI BÀI -->
+        <section id="view-exam" class="hidden">
+            <!-- Thông báo số câu mới chưa lặp lại (khi đang thi) -->
+            <div id="exam-novelty-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-emerald-900">
+                <div class="flex items-center gap-2.5 text-sm font-medium">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">✨</span>
+                    <span id="exam-novelty-text"></span>
+                </div>
+                <span id="exam-cycle-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-700 shrink-0"></span>
+            </div>
+
+            <!-- Banner kết quả khi ở chế độ xem lại -->
+            <div id="review-banner" class="hidden mb-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Kết quả chấm điểm chuẩn 2025</span>
+                            <span id="review-date" class="text-xs text-slate-500"></span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Chi tiết bài làm</h2>
+                        <p id="review-summary" class="text-sm text-slate-600 mt-1"></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-center px-5 py-3 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md">
+                            <div class="text-xs font-medium text-blue-100">Tổng điểm</div>
+                            <div id="review-score" class="text-2xl sm:text-3xl font-extrabold">0.00</div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="app.startNewExam()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition-colors">
+                                Làm đề mới
+                            </button>
+                            <button onclick="app.navigate('history')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors">
+                                Về lịch sử
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+                <!-- Cột chính: Danh sách câu hỏi -->
+                <div class="lg:col-span-3 space-y-8">
+                    <!-- Phần I -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm font-bold">I</span>
+                                Trắc nghiệm nhiều lựa chọn (15 câu - 6.0 điểm)
+                            </h2>
+                        </div>
+                        <div id="part1-container" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Phần II -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4 pt-4 border-t border-slate-200">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">II</span>
+                                Trắc nghiệm Đúng / Sai (4 câu - 4.0 điểm)
+                            </h2>
+                        </div>
+                        <div id="part2-container" class="space-y-6"></div>
+                    </div>
+
+                    <!-- Nút nộp bài dưới cùng -->
+                    <div id="bottom-submit-wrap" class="pt-4 flex justify-center">
+                        <button onclick="app.confirmSubmit()" class="w-full sm:w-auto px-10 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-indigo-200 transition-all">
+                            Nộp bài & Chấm điểm
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột bên phải: Bảng điều hướng câu hỏi & Tiến độ -->
+                <aside class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-slate-900 text-sm">Tiến độ trả lời</h3>
+                            <span id="progress-text" class="text-xs font-bold text-indigo-600">0/19 câu</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phần I (1 - 15)</p>
+                            <div id="nav-grid-part1" class="grid grid-cols-5 gap-1.5"></div>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phần II (1 - 4)</p>
+                            <div id="nav-grid-part2" class="grid grid-cols-4 gap-1.5"></div>
+                        </div>
+
+                        <div id="aside-submit-wrap">
+                            <button onclick="app.confirmSubmit()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md shadow-indigo-100 transition-colors">
+                                Nộp bài ngay
+                            </button>
+                        </div>
+                        <div id="aside-review-legend" class="hidden text-xs text-slate-500 space-y-1.5 pt-3 border-t border-slate-100">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng hoàn toàn</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Đúng một phần (Phần II)</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai / Chưa chọn</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- VIEW 3: LỊCH SỬ LÀM BÀI -->
+        <section id="view-history" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Lịch sử các lần thi</h2>
+                    <p class="text-sm text-slate-500">Toàn bộ điểm số và đề thi đã làm được lưu trong trình duyệt.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="app.startNewExam()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition-colors">
+                        + Làm đề mới
+                    </button>
+                    <button id="btn-clear-history" onclick="app.confirmClearHistory()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
+                        Xóa lịch sử
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thống kê nhanh -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500">Số lần đã thi</p>
+                    <p id="stat-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500">Điểm trung bình</p>
+                    <p id="stat-avg" class="text-2xl font-extrabold text-indigo-600 mt-1">0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500">Điểm cao nhất</p>
+                    <p id="stat-max" class="text-2xl font-extrabold text-emerald-600 mt-1">0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500">Lần gần nhất</p>
+                    <p id="stat-latest" class="text-2xl font-extrabold text-blue-600 mt-1">0.00</p>
+                </div>
+            </div>
+
+            <!-- Danh sách lịch sử -->
+            <div id="history-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- Modal xác nhận tùy chỉnh (thay thế alert/confirm) -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Xác nhận</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Hủy</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // NGÂN HÀNG 35 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN (CHÍNH XÁC TỪ ĐỀ)
+        // ============================================================
+        const BANK_MCQ = [
+            { id: 'mcq-1', question: 'Khái niệm nào sau đây là đúng?', options: ['Lịch sử là những gì diễn ra trong quá khứ.', 'Lịch sử là những gì diễn ra ở mỗi dân tộc.', 'Lịch sử là những gì diễn ra ở mỗi quốc gia.', 'Lịch sử là quá trình tiến hóa của con người.'], answer: 0 },
+            { id: 'mcq-2', question: 'Lịch sử được hiểu theo những nghĩa nào sau đây?', options: ['Tái hiện lịch sử và học tập lịch sử.', 'Hiện thực lịch sử và nhận thức lịch sử.', 'Nhận thức lịch sử và hiểu biết lịch sử.', 'Hiện thực lịch sử và tái hiện lịch sử.'], answer: 1 },
+            { id: 'mcq-3', question: 'Lập danh mục sử liệu cần sưu tầm; tìm kiếm, thu thập thông tin liên quan đến đối tượng tìm hiểu là các bước cơ bản của quá trình:', options: ['xử lý thông tin sử liệu', 'tiến hành thí nghiệm lịch sử', 'sưu tầm, thu thập sử liệu', 'xác minh, đánh giá sử liệu'], answer: 2 },
+            { id: 'mcq-4', question: 'Nhờ vào đâu con người biết về nguồn gốc tổ tiên của bản thân, gia đình, dòng họ, dân tộc...?', options: ['Tiến hóa.', 'Nghiên cứu.', 'Học tập.', 'Lịch sử.'], answer: 3 },
+            { id: 'mcq-5', question: 'Ngành nào sau đây đã góp phần thúc đẩy việc bảo vệ di sản văn hóa, di tích lịch sử của các quốc gia?', options: ['Du lịch.', 'Kiến trúc.', 'Kinh tế.', 'Dịch vụ.'], answer: 0 },
+            { id: 'mcq-6', question: 'Cơ sở khoa học cho công tác xác định giá trị, bảo tồn và phát huy giá trị đích thực của di sản là kết quả nghiên cứu:', options: ['Sử học.', 'Địa lí.', 'Văn học.', 'Toán học.'], answer: 0 },
+            { id: 'mcq-7', question: 'Những nền văn minh nào ở phương Đông vào thời cổ đại vẫn tiếp tục phát triển thời kỳ trung đại?', options: ['Văn minh May-a và văn minh In-ca.', 'Văn minh Ấn Độ và văn minh Trung Hoa.', 'Văn minh Hy Lạp và văn minh La Mã.', 'Văn minh A-dơ-tếch và văn minh In-ca.'], answer: 1 },
+            { id: 'mcq-8', question: 'Văn học Ấn Độ trở thành nguồn cảm hứng không chỉ trong nước mà nó còn lan một số nơi khác trên thế giới, tiêu biểu là ở khu vực nào?', options: ['Phía Tây châu Á.', 'Đông Bắc Á.', 'Đông Nam Á.', 'Châu Đại Dương.'], answer: 2 },
+            { id: 'mcq-9', question: 'Một trong những nền văn minh tiêu biểu của phương Đông thời kì cổ - trung đại là:', options: ['Hi Lạp', 'Rô - ma', 'Ấn Độ', 'La Mã'], answer: 2 },
+            { id: 'mcq-10', question: 'Tôn giáo nào ra đời ở Ấn Độ vào TK I TCN và trở thành một trong những tôn giáo lớn nhất thế giới?', options: ['Nho giáo.', 'Bà La Môn giáo.', 'Hin-đu giáo.', 'Phật giáo.'], answer: 2 },
+            { id: 'mcq-11', question: 'Tiêu biểu nhất cho nền văn học Trung Hoa thời cổ-trung đại là loại hình nào?', options: ['Truyền thuyết, truyện ngắn.', 'Thơ Đường, tiểu thuyết.', 'Thơ ca, truyện ngụ ngôn.', 'Văn học viết, thần thoại.'], answer: 1 },
+            { id: 'mcq-12', question: 'Kĩ thuật ướp xác là một trong những thành tựu tiêu biểu của văn minh Ai Cập trên lĩnh vực nào sau đây?', options: ['Thiên văn', 'Y học', 'Văn học', 'Kiến trúc'], answer: 1 },
+            { id: 'mcq-13', question: 'Tác phẩm nào sau đây KHÔNG phải thành tựu văn học của Trung Quốc thời cổ - trung đại?', options: ['I-li-át.', 'Tây du kí.', 'Hồng lâu mộng.', 'Thủy hử.'], answer: 0 },
+            { id: 'mcq-14', question: 'Nói đến nền văn minh cổ đại phương Tây là nói đến nền văn minh của:', options: ['Trung Quốc.', 'Hy Lạp- La Mã.', 'Ấn Độ.', 'Ai Cập.'], answer: 1 },
+            { id: 'mcq-15', question: 'Trong nghệ thuật, người Hy Lạp – La Mã cổ đại đã đạt được những thành tựu rực rỡ trên lĩnh vực nào dưới đây?', options: ['Xây chùa.', 'Kiến trúc.', 'Sân khấu.', 'Dân gian.'], answer: 1 },
+            { id: 'mcq-16', question: 'Một trong hai bộ sử thi đặt nền móng cho văn học Hy Lạp – La Mã cổ đại là:', options: ['Ô-đi-xê', 'Khế ước xã hội', 'Ra-ma-y-a-na', 'Ma-ha-bha-ra-ta.'], answer: 0 },
+            { id: 'mcq-17', question: 'Tượng lực sĩ ném đĩa, tượng A-tê-na, bức vẽ Chiến dịch Ma-ra-tông là những thành tựu của người Hy Lạp – La Mã cổ đại trên lĩnh vực:', options: ['kiến trúc', 'điêu khắc', 'điêu khắc, hội họa', 'hội họa'], answer: 2 },
+            { id: 'mcq-18', question: 'Năm 776 TCN, tại đền thờ thần Dớt ở Ô-lim-pi-a (Hy Lạp) đã diễn ra sự kiện nào dưới đây?', options: ['Chính quyền La Mã chính thức công nhận Cơ Đốc giáo.', 'Các cuộc đấu tranh của nô lệ và dân nghèo bùng nổ.', 'Đại hội thể thao Pa-na-thê-nai-a tại A-ten.', 'Đại hội Ô-lim-pic theo định kì 4 năm 1 lần.'], answer: 3 },
+            { id: 'mcq-19', question: 'Tôn giáo cổ xưa nhất và được coi là chính thống giáo của người Hy Lạp - La Mã cổ đại là:', options: ['Phật giáo.', 'Nho giáo.', 'Cơ Đốc giáo (Ki tô giáo).', 'Hin-đu giáo.'], answer: 2 },
+            { id: 'mcq-20', question: 'Một trong những thành tựu tiêu biểu của cuộc cách mạng công nghiệp lần thứ nhất là việc phát minh ra:', options: ['máy bay', 'ô tô', 'máy hơi nước', 'máy tính'], answer: 2 },
+            { id: 'mcq-21', question: 'Nửa sau thế kỉ XVIII, những tiến bộ về kĩ thuật ở Anh chủ yếu diễn ra trong các ngành nào?', options: ['Dệt, luyện kim và phát minh máy móc.', 'Ngành luyện kim, khai thác mỏ và dệt.', 'Dệt, cơ khí, luyện kim và giao thông vận tải.', 'Khai thác mỏ, dệt và giao thông vận tải.'], answer: 2 },
+            { id: 'mcq-22', question: 'Phân loại, đánh giá, thẩm định, so sánh nguồn sử liệu là các bước cơ bản của quá trình:', options: ['xử lý thông tin sử liệu', 'tiến hành thí nghiệm lịch sử', 'sưu tầm, thu thập sử liệu', 'tìm hiểu các di chỉ khảo cổ'], answer: 0 },
+            { id: 'mcq-23', question: 'Cơ sở khoa học cho công tác xác định giá trị, bảo tồn và phát huy giá trị đích thực của di sản là kết quả nghiên cứu của:', options: ['Sử học.', 'Địa lí.', 'Văn học.', 'Toán học.'], answer: 0 },
+            { id: 'mcq-24', question: 'Một trong những nền văn minh tiêu biểu của phương Đông thời kì cổ - trung đại là:', options: ['Hi Lạp', 'Rô - ma', 'Trung Hoa', 'La Mã'], answer: 2 },
+            { id: 'mcq-25', question: 'Tác phẩm nào sau đây KHÔNG phải thành tựu văn học của Ấn Độ thời cổ - trung đại?', options: ['Kinh Vê - đa.', 'Tây du kí.', 'Ra-ma-y-a-na.', 'Ma-ha-bha-ra-ta.'], answer: 1 },
+            { id: 'mcq-26', question: 'Phong trào văn hóa Phục hưng được hiểu là:', options: ['khôi phục lại những gì đã mất của văn hóa phương Đông cổ đại.', 'khôi phục lại tinh hoa văn hóa của các quốc gia cổ đại phương Đông.', 'phục hưng lại các giá trị văn hóa của nền văn minh Hy Lạp- La Mã cổ đại.', 'phục hưng giá trị văn hóa Hy Lạp-La Mã cổ và sáng tạo nền văn hóa mới của giai cấp tư sản.'], answer: 3 },
+            { id: 'mcq-27', question: 'Nội dung nào KHÔNG phản ánh đúng những nội dung cơ bản của phong trào văn hóa Phục hưng?', options: ['Lên án, đả kích Giáo hội Cơ Đốc và giai cấp thống trị phong kiến.', 'Đòi quyền tự do cá nhân và đề cao giá trị con người, tinh thần dân tộc.', 'Giải phóng con người khỏi trật tự, lễ giáo phong kiến thối nát.', 'Đề cao nội dung và giáo lí Cơ Đốc giáo và tư tưởng phong kiến.'], answer: 3 },
+            { id: 'mcq-28', question: 'Lý Bạch, Đỗ Phủ, Bạch Cư Dị là những tác giả văn học nổi tiếng của văn minh Trung Hoa với thể loại nào sau đây?', options: ['Tiểu thuyết', 'Thơ Đường', 'Truyện ngắn', 'Phóng sự'], answer: 1 },
+            { id: 'mcq-29', question: 'Đền Pác-tê-nông, đền thờ thần Dớt, đấu trường Cô-li-dê là những thành tựu của người Hy Lạp – La Mã cổ đại trên lĩnh vực:', options: ['kiến trúc.', 'điêu khắc.', 'hội họa.', 'xây dựng.'], answer: 0 },
+            { id: 'mcq-30', question: 'Một trong hai bộ sử thi đặt nền móng cho văn học Hy Lạp – La Mã cổ đại là:', options: ['I-li-át', 'Khế ước xã hội', 'Ra-ma-y-a-na', 'Ma-ha-bha-ra-ta.'], answer: 0 },
+            { id: 'mcq-31', question: 'Thành tựu tính lịch 1 năm có 365 ngày và 1/4 ngày là thành quả rất lớn của người:', options: ['Hy Lạp.', 'La Mã.', 'Ai Cập.', 'Trung Quốc.'], answer: 1 },
+            { id: 'mcq-32', question: 'Thế kỉ XVIII, cách mạng công nghiệp lần thứ nhất diễn ra đầu tiên ở Anh, sau đó lan ra Châu Âu và khu vực nào sau đây?', options: ['Đông Nam Á.', 'Đông Bắc Á.', 'Nam Mỹ.', 'Bắc Mỹ.'], answer: 3 },
+            { id: 'mcq-33', question: 'Nửa sau thế kỉ XVIII, phát minh nào sau đây đã khởi đầu quá trình công nghiệp hóa ở nước Anh?', options: ['Máy tính điện tử', 'Trí tuệ nhân tạo', 'Máy hơi nước', 'Động cơ điện'], answer: 2 },
+            { id: 'mcq-34', question: 'Trong cuộc cách mạng công nghiệp lần thứ nhất ở nửa sau thế kỉ XVIII, phát minh nào ra đời đã thúc đẩy cơ giới hóa sản xuất, nâng cao năng suất lao động?', options: ['Máy tính điện tử', 'Trí tuệ nhân tạo', 'Máy hơi nước', 'Động cơ đốt trong'], answer: 2 },
+            { id: 'mcq-35', question: 'Những thành tựu cơ bản của Cách mạng công nghiệp lần thứ nhất ở nửa sau thế kỉ XVIII là máy kéo sợi, máy dệt, máy hơi nước và:', options: ['đầu máy xe lửa.', 'máy bay, ô tô.', 'điện thoại.', 'tàu thủy, máy bay.'], answer: 0 }
+        ];
+
+        // ============================================================
+        // NGÂN HÀNG 8 CÂU TRẮC NGHIỆM ĐÚNG/SAI (CHÍNH XÁC TỪ ĐỀ)
+        // ============================================================
+        const BANK_TF = [
+            {
+                id: 'tf-1',
+                title: 'Đọc đoạn tư liệu sau đây (Câu 1 đề ôn):',
+                passage: 'Người Ai Cập cổ đại viết chữ trên giấy pa – pi – rút, người Lưỡng Hà cổ đại viết trên các phiến đất sét ướt rồi đem nung hoặc phơi khô. Người Trung Quốc lại khắc chữ trên các mai rùa, xương thú hoặc thẻ tre. Đến đời Thương, chữ viết của người Trung Quốc mới ra đời. Loại chữ đầu tiên này khắc trên mai rùa và xương thú, được phát hiện lần đầu tiên vào năm 1899 và được gọi là văn tự giáp cốt... Cho đến nay, người ta đã phát hiện được hơn 100 000 mảnh mai rùa và xương thú có khắc chữ giáp cốt.',
+                items: [
+                    { text: 'Chữ giáp cốt là một thành tựu về văn học của người Trung Quốc thời cổ đại.', answer: false },
+                    { text: 'Người Ai Cập và người Trung Quốc đều sáng tạo ra được chữ viết riêng của mình.', answer: true },
+                    { text: 'Chữ viết của người Ai Cập và Trung Quốc thời cổ đại lúc đầu được viết trên các chất liệu giấy khác nhau.', answer: false },
+                    { text: 'Hiện nay, các nhà khảo cổ học đã phát hiện được rất nhiều chữ giáp cốt và các tác phẩm văn học đồ sộ viết bằng chữ giáp cốt.', answer: false }
+                ]
+            },
+            {
+                id: 'tf-2',
+                title: 'Cho bảng dữ kiện về một số thành tựu tiêu biểu về chữ viết và tư tưởng – tôn giáo của văn minh Ấn Độ và Trung Hoa (Câu 2 đề ôn):',
+                tableData: {
+                    headers: ['Nội dung', 'Văn minh Ấn Độ', 'Văn minh Trung Hoa'],
+                    rows: [
+                        ['Chữ viết', 'Chữ Bra – mi, chữ San – krít (Phạn). Ảnh hưởng đến chữ viết của nhiều quốc gia như Thái Lan, Lào, Cam – pu – chia...', 'Chữ Giáp cốt, Tiểu triện, Đại triện, Lệ thư, Khải thư... Ảnh hưởng đến chữ viết của nhiều nước lân cận như Nhật Bản, Việt Nam...'],
+                        ['Tư tưởng, tôn giáo', 'Là nơi ra đời nhiều tôn giáo lớn như Hin – đu giáo, Phật giáo, đồng thời cũng là nơi du nhập và phát triển của Hồi giáo.', 'Nho giáo, Đạo giáo, Mặc gia, Pháp gia, Phật giáo...']
+                    ]
+                },
+                items: [
+                    { text: 'Ấn Độ và Trung Hoa vừa là quê hương của một số tôn giáo lớn, vừa là nơi du nhập và phát triển tôn giáo từ bên ngoài.', answer: true },
+                    { text: 'Khác với văn minh Trung Hoa, văn minh Ấn Độ là một nền văn minh mang đậm tính tôn giáo huyền bí và khép kín.', answer: false },
+                    { text: 'Chữ viết của cư dân Ấn Độ và Trung Hoa đều có ảnh hưởng đến chữ viết của cư dân một số nước ở khu vực châu Á.', answer: true },
+                    { text: 'Từ loại hình chữ viết cổ nhất, cư dân Ấn Độ và Trung Hoa đều có sự chỉnh lý và phát triển chữ viết của mình ngày càng hoàn thiện.', answer: true }
+                ]
+            },
+            {
+                id: 'tf-3',
+                title: 'Cho bảng dữ kiện thành tựu chữ viết và tư tưởng – tôn giáo của văn minh Ấn Độ và Trung Hoa (Câu 3 đề ôn):',
+                tableData: {
+                    headers: ['Nội dung', 'Văn minh Ấn Độ', 'Văn minh Trung Hoa'],
+                    rows: [
+                        ['Chữ viết', 'Chữ Bra – mi, chữ San – krít (Phạn). Ảnh hưởng đến chữ viết của nhiều quốc gia như Thái Lan, Lào, Cam – pu – chia...', 'Chữ Giáp cốt, Tiểu triện, Đại triện, Lệ thư, Khải thư... Ảnh hưởng đến chữ viết của nhiều nước lân cận như Nhật Bản, Việt Nam...'],
+                        ['Tư tưởng, tôn giáo', 'Là nơi ra đời nhiều tôn giáo lớn như Hin – đu giáo, Phật giáo, đồng thời cũng là nơi du nhập và phát triển của Hồi giáo.', 'Nho giáo, Đạo giáo, Mặc gia, Pháp gia, Phật giáo...']
+                    ]
+                },
+                items: [
+                    { text: 'Ấn Độ và Trung Hoa vừa là quê hương của một số tôn giáo lớn, vừa là nơi du nhập và phát triển tôn giáo từ bên ngoài.', answer: true },
+                    { text: 'Khác với văn minh Trung Hoa, văn minh Ấn Độ là một nền văn minh mang đậm tính tôn giáo huyền bí và khép kín.', answer: false },
+                    { text: 'Chữ viết của cư dân Ấn Độ và Trung Hoa đều có ảnh hưởng đến chữ viết của cư dân một số nước ở khu vực châu Á.', answer: true },
+                    { text: 'Từ loại hình chữ viết cổ nhất, cư dân Ấn Độ và Trung Hoa đều có sự chỉnh lý và phát triển chữ viết của mình ngày càng hoàn thiện.', answer: true }
+                ]
+            },
+            {
+                id: 'tf-4',
+                title: 'Đọc đoạn tư liệu sau đây (Câu 4 đề ôn):',
+                passage: 'Ta-giơ Ma-han là lăng mộ do Hoàng đế Sa Gia-han xây dựng cho người vợ yêu quý của mình - Hoàng hậu Mum-ta Ma-han. Lăng được xây bằng đá cẩm thạch trắng, đỉnh vòm ở giữa cao tới 73 m, chóp nhọn dát vàng. Trong lăng có hai mộ của vua và hoàng hậu. Ta-giơ Ma-han được UNESCO ghi danh vào Danh sách Di sản văn hoá thế giới.',
+                items: [
+                    { text: 'Lăng mộ Ta-giơ Ma-han là sản phẩm của nền văn minh Ấn Độ.', answer: true },
+                    { text: 'Lăng mộ Ta-giơ Ma-han là Di sản văn hóa thế giới có giá trị lịch sử, văn hóa, khoa học.', answer: true },
+                    { text: 'Lăng mộ Ta-giơ Ma-han chỉ thể hiện tình yêu với người vợ yêu quý của vua Sa Gia-han.', answer: false },
+                    { text: 'Những công trình kiến trúc và điêu khắc của Ấn Độ cổ - trung đại vừa thể hiện trình độ phát triển cao của con người, vừa thể hiện ảnh hưởng của tôn giáo tới nghệ thuật.', answer: true }
+                ]
+            },
+            {
+                id: 'tf-5',
+                title: 'Cho bảng dữ kiện về một số thành tựu của các nền văn minh phương Tây thời cổ - trung đại (Câu 5 đề ôn):',
+                tableData: {
+                    headers: ['Nền văn minh', 'Thành tựu'],
+                    rows: [
+                        ['Hy Lạp – La Mã', 'Hệ thống chữ cái; văn học (thần thoại, thơ ca, văn xuôi, kịch); kiến trúc, điêu khắc; khoa học tự nhiên (nhiều định lí, định luật, định đề...); tôn giáo (Cơ đốc giáo), tín ngưỡng đa thần.'],
+                        ['Phục Hưng', 'Tư tưởng nổi bật là “chủ nghĩa nhân văn”; văn học (thơ, tiểu thuyết, kịch...); nghệ thuật (hội họa, điêu khắc, kiến trúc...); khoa học (toán, vật lí, y học...); kĩ thuật, thiên văn học.']
+                    ]
+                },
+                items: [
+                    { text: 'Bảng thông tin trên thể hiện thành tựu Văn minh phương Tây thời cổ, trung đại.', answer: true },
+                    { text: 'Cư dân Hy Lạp – La Mã cổ đại viết chữ, sáng tác văn học trên mai rùa hoặc xương thú.', answer: false },
+                    { text: 'Văn minh thời Phục Hưng chỉ tái sinh trở về giá trị tinh hoa nền văn minh Hy Lạp – La Mã.', answer: false },
+                    { text: 'Người Hy Lạp - La Mã đạt được những thành tựu văn hoá rực rỡ là có tiếp thu những thành tựu Văn minh phương Đông cổ đại.', answer: true }
+                ]
+            },
+            {
+                id: 'tf-6',
+                title: 'Cho đoạn tư liệu sau đây (Câu 6 đề ôn):',
+                passage: '“Những thành tựu rực rỡ của văn minh Hy Lạp - La Mã được ghi vào lịch sử nhân loại như những ánh hào quang rực rỡ nhất. Đó là những kết quả tất yếu của quá trình phát triển của lịch sử. [...] Mà không có cơ sở của văn minh Hy Lạp và Đế quốc La Mã thì cũng không có châu Âu hiện tại được.” (Lê Phụng Hoàng, C. Mác & Ph. Ăng-ghen)',
+                items: [
+                    { text: 'Thành tựu của Văn minh Hy Lạp - La Mã được ghi vào lịch sử nhân loại như những ánh hào quang rực rỡ.', answer: true },
+                    { text: 'Những thành tựu của văn minh Hy Lạp - La Mã là kết quả tất yếu của quá trình phát triển của lịch sử.', answer: true },
+                    { text: 'Kết quả những thành tựu văn minh Hy Lạp - La Mã là của cư dân chủ nghĩa xã hội xây dựng lại đời sống loài người.', answer: false },
+                    { text: 'Văn minh Hy Lạp - La Mã đã kế thừa tuyệt đối văn minh Lương Hà, Ai Cập để xây dựng châu Âu ngày nay.', answer: false }
+                ]
+            },
+            {
+                id: 'tf-7',
+                title: 'Đọc đoạn tư liệu sau đây (Câu 7 đề ôn):',
+                passage: 'Từ thập niên 1780 trở đi, động cơ hơi nước đã được sử dụng ở các nhà máy. Những xưởng nấu sắt sử dụng máy hơi nước để chạy máy bơm hơi; các mỏ than đá dùng máy hơi nước hút nước từ hầm lò lên; ngành dệt dùng máy hơi nước tạo động lực chuyển các công cụ (năm 1785, 1789). Đến năm 1800, toàn nước Anh đã có 321 cỗ máy hơi nước (5.210 mã lực). Đến năm 1825 tăng lên 15.000 cỗ máy hơi nước (375.000 mã lực).',
+                items: [
+                    { text: 'Động cơ hơi nước là một trong những phát minh tiêu biểu của cách mạng công nghiệp lần thứ nhất.', answer: true },
+                    { text: 'Động cơ hơi nước bắt đầu được sử dụng trong các nhà máy từ cuối thế kỉ XVII.', answer: false },
+                    { text: 'Không chỉ được ứng dụng trong các lĩnh vực sản xuất vật chất, động cơ hơi nước còn được ứng dụng rộng rãi trong các ngành luyện kim, khai mỏ.', answer: true },
+                    { text: 'Trong vòng 25 năm (1800 – 1825), tổng số máy hơi nước của nước Anh đã tăng hơn 46 lần.', answer: true }
+                ]
+            },
+            {
+                id: 'tf-8',
+                title: 'Đọc đoạn tư liệu sau đây (Câu 8 đề ôn):',
+                passage: 'Cuộc cách mạng công nghiệp lần thứ nhất diễn ra vào khoảng nửa sau thế kỉ XVIII, đầu thế kỉ XIX, mở đầu từ ngành dệt ở Anh, sau đó lan tỏa sang nhiều ngành sản xuất khác và tới nhiều nước (Mỹ, châu Âu, Nhật Bản). Nền sản xuất chuyển từ thủ công giản đơn sang sử dụng máy móc cơ khí quy mô lớn.',
+                items: [
+                    { text: 'Thế kỉ XVIII, cách mạng công nghiệp lần thứ nhất diễn ra đầu tiên ở Anh, sau đó lan ra Châu Âu.', answer: true },
+                    { text: 'Cuộc cách mạng công nghiệp lần thứ nhất đã góp phần nâng cao đời sống vật chất và tinh thần của con người.', answer: true },
+                    { text: 'Cuộc cách mạng công nghiệp lần thứ nhất đã thúc đẩy sự phát triển của các ngành công nghiệp khác nhau, nhất là ngành luyện kim và giao thông vận tải.', answer: true },
+                    { text: 'Nền tảng của cách mạng công nghiệp lần thứ nhất là sự đột phá của công nghệ số dựa trên những thành tựu trong lĩnh vực công nghệ thông tin.', answer: false }
+                ]
+            }
+        ];
+
+        const STORAGE_HISTORY = 'ls10_tqc_history_v2';
+        const STORAGE_USED_MCQ = 'ls10_tqc_used_mcq_v2';
+        const STORAGE_USED_TF = 'ls10_tqc_used_tf_v2';
+        const STORAGE_LAST_IDS = 'ls10_tqc_last_ids_v2';
+
+        const app = {
+            currentView: 'home',
+            mode: 'exam', // 'exam' | 'review'
+            currentExam: null, // { part1: [], part2: [], noveltyMcq: 0, noveltyTf: 0 }
+            userAnswers: { part1: {}, part2: {} },
+            timerInterval: null,
+            elapsedSeconds: 0,
+            history: [],
+            usedMcqIds: [],
+            usedTfIds: [],
+            lastExamIds: { mcq: [], tf: [] },
+            modalCallback: null,
+
+            init() {
+                this.loadState();
+                this.updateHomeStats();
+                this.updateHistoryBadge();
+                this.navigate('home');
+            },
+
+            // Lưu/tải dữ liệu từ localStorage
+            loadState() {
+                try {
+                    this.history = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+                    this.usedMcqIds = JSON.parse(localStorage.getItem(STORAGE_USED_MCQ) || '[]');
+                    this.usedTfIds = JSON.parse(localStorage.getItem(STORAGE_USED_TF) || '[]');
+                    this.lastExamIds = JSON.parse(localStorage.getItem(STORAGE_LAST_IDS) || '{"mcq":[],"tf":[]}');
+                } catch (e) {
+                    this.history = [];
+                    this.usedMcqIds = [];
+                    this.usedTfIds = [];
+                    this.lastExamIds = { mcq: [], tf: [] };
+                }
+            },
+
+            saveState() {
+                try {
+                    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(this.history));
+                    localStorage.setItem(STORAGE_USED_MCQ, JSON.stringify(this.usedMcqIds));
+                    localStorage.setItem(STORAGE_USED_TF, JSON.stringify(this.usedTfIds));
+                    localStorage.setItem(STORAGE_LAST_IDS, JSON.stringify(this.lastExamIds));
+                } catch (e) {
+                    console.error('Lỗi lưu localStorage:', e);
+                }
+            },
+
+            shuffle(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            },
+
+            /**
+             * THUẬT TOÁN CHỌN CÂU HỎI ƯU TIÊN CHƯA LÀM (THEO VÒNG LẶP)
+             * Ví dụ 35 câu MCQ: lần 1 lấy 15 câu chưa dùng -> còn 20 câu chưa dùng;
+             * lần 2 lấy 15 câu khác hẳn trong 20 câu đó -> còn 5 câu;
+             * lần 3 lấy 5 câu còn lại + reset vòng lặp & bốc thêm 10 câu (không trùng 5 câu vừa chọn).
+             */
+            pickByCycle(bank, usedIds, count, lastIds) {
+                const unusedPool = this.shuffle(bank.filter(q => !usedIds.includes(q.id)));
+                let chosen = [];
+                let newUsedIds = [...usedIds];
+
+                if (unusedPool.length >= count) {
+                    chosen = unusedPool.slice(0, count);
+                    newUsedIds.push(...chosen.map(q => q.id));
+                } else {
+                    // Lấy hết các câu còn lại chưa dùng
+                    chosen = [...unusedPool];
+                    const remainingNeed = count - chosen.length;
+                    const chosenIdsSet = new Set(chosen.map(q => q.id));
+
+                    // Reset vòng lặp, chọn bù các câu mới (tránh trùng với các câu vừa chọn)
+                    const refillPool = this.shuffle(bank.filter(q => !chosenIdsSet.has(q.id)));
+                    const extra = refillPool.slice(0, remainingNeed);
+                    chosen.push(...extra);
+                    newUsedIds = chosen.map(q => q.id);
+                }
+
+                // Đếm số câu thực sự mới so với lần thi gần nhất
+                const lastSet = new Set(lastIds || []);
+                const noveltyCount = chosen.filter(q => !lastSet.has(q.id)).length;
+
+                return { chosen, newUsedIds, noveltyCount };
+            },
+
+            startNewExam() {
+                this.stopTimer();
+                this.mode = 'exam';
+                this.elapsedSeconds = 0;
+
+                // Chọn 15 câu MCQ ưu tiên chưa dùng
+                const mcqResult = this.pickByCycle(BANK_MCQ, this.usedMcqIds, 15, this.lastExamIds.mcq);
+                this.usedMcqIds = mcqResult.newUsedIds;
+
+                // Chọn 4 câu Đúng/Sai ưu tiên chưa dùng
+                const tfResult = this.pickByCycle(BANK_TF, this.usedTfIds, 4, this.lastExamIds.tf);
+                this.usedTfIds = tfResult.newUsedIds;
+
+                // Đánh dấu câu nào là câu mới so với lần trước
+                const lastMcqSet = new Set(this.lastExamIds.mcq || []);
+                const lastTfSet = new Set(this.lastExamIds.tf || []);
+
+                const part1 = this.shuffle(mcqResult.chosen).map(q => {
+                    const indexedOptions = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+                    const shuffledOptions = this.shuffle(indexedOptions);
+                    return {
+                        id: q.id,
+                        question: q.question,
+                        options: shuffledOptions.map(o => o.text),
+                        answer: shuffledOptions.findIndex(o => o.isCorrect),
+                        isNew: !lastMcqSet.has(q.id)
+                    };
+                });
+
+                const part2 = this.shuffle(tfResult.chosen).map(q => ({
+                    ...q,
+                    isNew: !lastTfSet.has(q.id)
+                }));
+
+                // Cập nhật ID đề gần nhất
+                this.lastExamIds = {
+                    mcq: part1.map(q => q.id),
+                    tf: part2.map(q => q.id)
+                };
+                this.saveState();
+                this.updateHomeStats();
+
+                this.currentExam = {
+                    part1,
+                    part2,
+                    noveltyMcq: mcqResult.noveltyCount,
+                    noveltyTf: tfResult.noveltyCount
+                };
+                this.userAnswers = { part1: {}, part2: {} };
+
+                this.renderExam();
+                this.navigate('exam');
+                this.startTimer();
+            },
+
+            confirmResetCycle() {
+                this.openModal(
+                    'Reset vòng lặp câu hỏi?',
+                    'Toàn bộ trạng thái câu đã ôn (MCQ và Đúng/Sai) sẽ được đặt lại về 0 để bắt đầu vòng lặp mới.',
+                    () => {
+                        this.usedMcqIds = [];
+                        this.usedTfIds = [];
+                        this.lastExamIds = { mcq: [], tf: [] };
+                        this.saveState();
+                        this.updateHomeStats();
+                    }
+                );
+            },
+
+            updateHomeStats() {
+                const mcqDone = Math.min(this.usedMcqIds.length, BANK_MCQ.length);
+                const tfDone = Math.min(this.usedTfIds.length, BANK_TF.length);
+
+                document.getElementById('home-progress-badge').textContent =
+                    `Đã ôn ${mcqDone}/${BANK_MCQ.length} câu MCQ • ${tfDone}/${BANK_TF.length} câu Đúng/Sai`;
+
+                document.getElementById('cycle-mcq-text').textContent = `${mcqDone}/${BANK_MCQ.length}`;
+                document.getElementById('cycle-mcq-bar').style.width = `${Math.round((mcqDone / BANK_MCQ.length) * 100)}%`;
+                document.getElementById('cycle-mcq-hint').textContent = mcqDone >= BANK_MCQ.length
+                    ? 'Bạn đã đi hết vòng 35 câu MCQ! Lần thi tiếp theo sẽ tự động reset vòng lặp.'
+                    : `Còn ${BANK_MCQ.length - mcqDone} câu chưa ôn trong vòng lặp hiện tại.`;
+
+                document.getElementById('cycle-tf-text').textContent = `${tfDone}/${BANK_TF.length}`;
+                document.getElementById('cycle-tf-bar').style.width = `${Math.round((tfDone / BANK_TF.length) * 100)}%`;
+                document.getElementById('cycle-tf-hint').textContent = tfDone >= BANK_TF.length
+                    ? 'Bạn đã đi hết vòng 8 câu Đúng/Sai! Lần thi tiếp theo sẽ tự động reset vòng lặp.'
+                    : `Còn ${BANK_TF.length - tfDone} câu chưa ôn trong vòng lặp hiện tại.`;
+            },
+
+            navigate(view) {
+                this.currentView = view;
+                ['home', 'exam', 'history'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                });
+
+                document.getElementById('nav-home').className = view === 'home'
+                    ? 'px-3 py-2 rounded-xl text-sm font-semibold transition-colors bg-indigo-50 text-indigo-700'
+                    : 'px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors';
+                document.getElementById('nav-history').className = view === 'history'
+                    ? 'px-3 py-2 rounded-xl text-sm font-semibold transition-colors bg-indigo-50 text-indigo-700 flex items-center gap-1.5'
+                    : 'px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors flex items-center gap-1.5';
+
+                const timerEl = document.getElementById('header-timer');
+                if (view === 'exam' && this.mode === 'exam') {
+                    timerEl.classList.remove('hidden');
+                    timerEl.classList.add('flex');
+                } else {
+                    timerEl.classList.add('hidden');
+                    timerEl.classList.remove('flex');
+                }
+
+                if (view === 'history') this.renderHistory();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            startTimer() {
+                this.stopTimer();
+                this.updateTimerDisplay();
+                this.timerInterval = setInterval(() => {
+                    this.elapsedSeconds++;
+                    this.updateTimerDisplay();
+                }, 1000);
+            },
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            },
+
+            formatTime(sec) {
+                const m = Math.floor(sec / 60).toString().padStart(2, '0');
+                const s = (sec % 60).toString().padStart(2, '0');
+                return `${m}:${s}`;
+            },
+
+            updateTimerDisplay() {
+                document.getElementById('timer-display').textContent = this.formatTime(this.elapsedSeconds);
+            },
+
+            // Quy đổi điểm Phần II chuẩn THPT 2025
+            calcPart2ScoreForQuestion(correctSubCount) {
+                if (correctSubCount === 1) return 0.1;
+                if (correctSubCount === 2) return 0.25;
+                if (correctSubCount === 3) return 0.5;
+                if (correctSubCount === 4) return 1.0;
+                return 0;
+            },
+
+            renderExam(reviewRecord = null) {
+                const isReview = this.mode === 'review';
+
+                // Banner thông báo câu mới khi đang làm bài
+                const noveltyBanner = document.getElementById('exam-novelty-banner');
+                if (!isReview) {
+                    noveltyBanner.classList.remove('hidden');
+                    document.getElementById('exam-novelty-text').innerHTML =
+                        `Đề này có <strong>${this.currentExam.noveltyMcq}/15 câu MCQ mới</strong> và <strong>${this.currentExam.noveltyTf}/4 câu Đúng/Sai mới</strong> chưa lặp lại từ lần trước.`;
+                    document.getElementById('exam-cycle-badge').textContent =
+                        `Đã ôn ${this.usedMcqIds.length}/35 MCQ • ${this.usedTfIds.length}/8 Đ/S`;
+                } else {
+                    noveltyBanner.classList.add('hidden');
+                }
+
+                document.getElementById('review-banner').classList.toggle('hidden', !isReview);
+                document.getElementById('bottom-submit-wrap').classList.toggle('hidden', isReview);
+                document.getElementById('aside-submit-wrap').classList.toggle('hidden', isReview);
+                document.getElementById('aside-review-legend').classList.toggle('hidden', !isReview);
+
+                if (isReview && reviewRecord) {
+                    document.getElementById('review-date').textContent = `Nộp lúc: ${reviewRecord.dateStr}`;
+                    document.getElementById('review-score').textContent = reviewRecord.totalScore.toFixed(2);
+                    document.getElementById('review-summary').textContent =
+                        `Phần I đúng ${reviewRecord.p1Correct}/15 câu (${reviewRecord.p1Score.toFixed(2)} đ) • Phần II đạt ${reviewRecord.p2Score.toFixed(2)}/4.00 đ (${reviewRecord.p2Correct}/16 ý đúng) • Thời gian: ${this.formatTime(reviewRecord.duration)}`;
+                }
+
+                // Render Phần I
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('part1-container').innerHTML = this.currentExam.part1.map((q, qIdx) => {
+                    const userChoice = this.userAnswers.part1[qIdx];
+                    const optionsHtml = q.options.map((opt, optIdx) => {
+                        let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
+                        let badgeClass = 'bg-slate-100 text-slate-600';
+                        let statusIcon = '';
+
+                        if (!isReview) {
+                            if (userChoice === optIdx) {
+                                btnClass = 'border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500';
+                                badgeClass = 'bg-indigo-600 text-white';
+                            }
+                        } else {
+                            if (optIdx === q.answer) {
+                                btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+                                badgeClass = 'bg-emerald-600 text-white';
+                                statusIcon = '<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">✓ Đúng</span>';
+                            } else if (userChoice === optIdx && optIdx !== q.answer) {
+                                btnClass = 'border-rose-500 bg-rose-50 text-rose-900';
+                                badgeClass = 'bg-rose-600 text-white';
+                                statusIcon = '<span class="ml-auto text-xs font-bold text-rose-700 shrink-0">✗ Bạn chọn</span>';
+                            }
+                        }
+
+                        const clickAttr = isReview ? '' : `onclick="app.selectPart1(${qIdx}, ${optIdx})"`;
+                        return `
+                            <button type="button" ${clickAttr} class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 ${btnClass} ${isReview ? 'cursor-default' : 'cursor-pointer'}">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeClass}">${letters[optIdx]}</span>
+                                <span class="text-sm leading-snug">${opt}</span>
+                                ${statusIcon}
+                            </button>
+                        `;
+                    }).join('');
+
+                    const newBadge = (!isReview && q.isNew)
+                        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">Câu mới</span>'
+                        : '';
+
+                    return `
+                        <div id="card-p1-${qIdx}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm scroll-mt-24">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">
+                                    <span class="text-blue-600 font-bold mr-1">Câu ${qIdx + 1}:</span>${q.question}
+                                </h3>
+                                ${newBadge}
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Render Phần II
+                const subLabels = ['a', 'b', 'c', 'd'];
+                document.getElementById('part2-container').innerHTML = this.currentExam.part2.map((q, qIdx) => {
+                    let contextHtml = '';
+                    if (q.passage) {
+                        contextHtml = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed mb-4 italic">${q.passage}</div>`;
+                    } else if (q.tableData) {
+                        const ths = q.tableData.headers.map(h => `<th class="px-3 py-2 text-left text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200">${h}</th>`).join('');
+                        const trs = q.tableData.rows.map(row =>
+                            `<tr>${row.map((cell, i) => `<td class="px-3 py-2 text-xs sm:text-sm text-slate-700 border border-slate-200 align-top ${i === 0 ? 'font-semibold bg-slate-50/70' : ''}">${cell}</td>`).join('')}</tr>`
+                        ).join('');
+                        contextHtml = `<div class="overflow-x-auto mb-4 rounded-xl border border-slate-200"><table class="w-full border-collapse"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+                    }
+
+                    const subAnsObj = this.userAnswers.part2[qIdx] || {};
+                    const correctCount = q.items.filter((item, sIdx) => subAnsObj[sIdx] === item.answer).length;
+                    const qScore = this.calcPart2ScoreForQuestion(correctCount);
+
+                    const itemsHtml = q.items.map((item, sIdx) => {
+                        const userVal = subAnsObj[sIdx];
+                        let rowBg = 'bg-white border-slate-200';
+                        let resultTag = '';
+                        if (isReview) {
+                            if (userVal === item.answer) {
+                                rowBg = 'bg-emerald-50/60 border-emerald-200';
+                                resultTag = `<span class="text-xs font-bold text-emerald-700 shrink-0">✓ Đúng</span>`;
+                            } else {
+                                rowBg = 'bg-rose-50/60 border-rose-200';
+                                resultTag = `<span class="text-xs font-bold text-rose-700 shrink-0">✗ Đáp án: ${item.answer ? 'Đúng' : 'Sai'}</span>`;
+                            }
+                        }
+
+                        const trueBtnClass = userVal === true
+                            ? (isReview ? (item.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-indigo-600 text-white border-indigo-600')
+                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                        const falseBtnClass = userVal === false
+                            ? (isReview ? (item.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-indigo-600 text-white border-indigo-600')
+                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+
+                        return `
+                            <div class="p-3.5 rounded-xl border ${rowBg}">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <p class="text-sm text-slate-800 leading-snug flex-1">
+                                        <span class="font-bold text-indigo-600 mr-1">${subLabels[sIdx]})</span>${item.text}
+                                    </p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" ${isReview ? 'disabled' : `onclick="app.selectPart2(${qIdx}, ${sIdx}, true)"`} class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition-colors ${trueBtnClass}">Đúng</button>
+                                        <button type="button" ${isReview ? 'disabled' : `onclick="app.selectPart2(${qIdx}, ${sIdx}, false)"`} class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition-colors ${falseBtnClass}">Sai</button>
+                                        ${resultTag}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const headerBadge = isReview
+                        ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0">${correctCount}/4 ý (${qScore.toFixed(2)} đ)</span>`
+                        : (q.isNew ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">Câu mới</span>' : '');
+
+                    return `
+                        <div id="card-p2-${qIdx}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm scroll-mt-24">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">
+                                    <span class="text-indigo-600 mr-1">Câu ${qIdx + 1}:</span>${q.title}
+                                </h3>
+                                ${headerBadge}
+                            </div>
+                            ${contextHtml}
+                            <div class="space-y-2.5">
+                                ${itemsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.updateProgressAndNav();
+            },
+
+            selectPart1(qIdx, optIdx) {
+                if (this.mode !== 'exam') return;
+                this.userAnswers.part1[qIdx] = optIdx;
+                this.renderExam();
+            },
+
+            selectPart2(qIdx, sIdx, val) {
+                if (this.mode !== 'exam') return;
+                if (!this.userAnswers.part2[qIdx]) this.userAnswers.part2[qIdx] = {};
+                this.userAnswers.part2[qIdx][sIdx] = val;
+                this.renderExam();
+            },
+
+            updateProgressAndNav() {
+                const isReview = this.mode === 'review';
+                let doneCount = 0;
+
+                document.getElementById('nav-grid-part1').innerHTML = this.currentExam.part1.map((q, i) => {
+                    const ans = this.userAnswers.part1[i];
+                    const isDone = ans !== undefined;
+                    if (isDone) doneCount++;
+                    let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    if (!isReview) {
+                        if (isDone) cls = 'bg-indigo-600 text-white';
+                    } else {
+                        cls = ans === q.answer ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                    }
+                    return `<button onclick="document.getElementById('card-p1-${i}').scrollIntoView()" class="h-8 rounded-lg text-xs font-bold transition-colors ${cls}">${i + 1}</button>`;
+                }).join('');
+
+                document.getElementById('nav-grid-part2').innerHTML = this.currentExam.part2.map((q, i) => {
+                    const subAns = this.userAnswers.part2[i] || {};
+                    const answeredSub = Object.keys(subAns).length;
+                    if (answeredSub === 4) doneCount++;
+                    let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    if (!isReview) {
+                        if (answeredSub === 4) cls = 'bg-indigo-600 text-white';
+                        else if (answeredSub > 0) cls = 'bg-amber-200 text-amber-900';
+                    } else {
+                        const correctSub = q.items.filter((item, sIdx) => subAns[sIdx] === item.answer).length;
+                        if (correctSub === 4) cls = 'bg-emerald-500 text-white';
+                        else if (correctSub > 0) cls = 'bg-amber-400 text-white';
+                        else cls = 'bg-rose-500 text-white';
+                    }
+                    return `<button onclick="document.getElementById('card-p2-${i}').scrollIntoView()" class="h-8 rounded-lg text-xs font-bold transition-colors ${cls}">C${i + 1}</button>`;
+                }).join('');
+
+                document.getElementById('progress-text').textContent = `${doneCount}/19 câu`;
+                document.getElementById('progress-bar').style.width = `${Math.round((doneCount / 19) * 100)}%`;
+            },
+
+            confirmSubmit() {
+                const p1Done = Object.keys(this.userAnswers.part1).length;
+                let p2Done = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (Object.keys(this.userAnswers.part2[i] || {}).length === 4) p2Done++;
+                }
+                const missing = (15 - p1Done) + (4 - p2Done);
+                const msg = missing > 0
+                    ? `Bạn còn ${missing} câu chưa hoàn thành đủ. Bạn vẫn muốn nộp bài và chấm điểm chứ?`
+                    : 'Bạn đã hoàn thành toàn bộ đề thi! Bạn có chắc chắn muốn nộp bài ngay?';
+                this.openModal('Xác nhận nộp bài', msg, () => this.submitExam());
+            },
+
+            submitExam() {
+                this.stopTimer();
+
+                // Chấm điểm Phần I: 15 * 0.4 = 6.0 điểm
+                let p1Correct = 0;
+                this.currentExam.part1.forEach((q, i) => {
+                    if (this.userAnswers.part1[i] === q.answer) p1Correct++;
+                });
+                const p1Score = +(p1Correct * 0.4).toFixed(2);
+
+                // Chấm điểm Phần II chuẩn THPT 2025: mỗi câu tối đa 1.0đ
+                let p2Correct = 0;
+                let p2Score = 0;
+                this.currentExam.part2.forEach((q, i) => {
+                    const subAns = this.userAnswers.part2[i] || {};
+                    let correctInQ = 0;
+                    q.items.forEach((item, sIdx) => {
+                        if (subAns[sIdx] === item.answer) correctInQ++;
+                    });
+                    p2Correct += correctInQ;
+                    p2Score += this.calcPart2ScoreForQuestion(correctInQ);
+                });
+                p2Score = +p2Score.toFixed(2);
+
+                const totalScore = +(p1Score + p2Score).toFixed(2);
+                const dateStr = new Date().toLocaleString('vi-VN', {
+                    hour: '2-digit', minute: '2-digit',
+                    day: '2-digit', month: '2-digit', year: 'numeric'
+                });
+
+                const record = {
+                    id: Date.now().toString(),
+                    dateStr,
+                    duration: this.elapsedSeconds,
+                    p1Correct,
+                    p2Correct,
+                    p1Score,
+                    p2Score,
+                    totalScore,
+                    exam: this.currentExam,
+                    answers: this.userAnswers
+                };
+
+                this.history.unshift(record);
+                this.saveState();
+                this.updateHistoryBadge();
+
+                this.mode = 'review';
+                document.getElementById('header-timer').classList.add('hidden');
+                document.getElementById('header-timer').classList.remove('flex');
+                this.renderExam(record);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            reviewHistoryItem(id) {
+                const record = this.history.find(r => r.id === id);
+                if (!record) return;
+                this.stopTimer();
+                this.mode = 'review';
+                this.currentExam = record.exam;
+                this.userAnswers = record.answers;
+                this.renderExam(record);
+                this.navigate('exam');
+            },
+
+            renderHistory() {
+                const listEl = document.getElementById('history-list');
+                const clearBtn = document.getElementById('btn-clear-history');
+
+                if (this.history.length === 0) {
+                    clearBtn.classList.add('hidden');
+                    ['stat-count', 'stat-avg', 'stat-max', 'stat-latest'].forEach((id, i) => {
+                        document.getElementById(id).textContent = i === 0 ? '0' : '0.00';
+                    });
+                    listEl.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                            <p class="text-slate-500 text-sm mb-4">Chưa có lần làm bài nào được lưu.</p>
+                            <button onclick="app.startNewExam()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition-colors">
+                                Bắt đầu làm đề đầu tiên
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                clearBtn.classList.remove('hidden');
+                const scores = this.history.map(r => r.totalScore);
+                const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+                const max = Math.max(...scores);
+
+                document.getElementById('stat-count').textContent = this.history.length;
+                document.getElementById('stat-avg').textContent = avg.toFixed(2);
+                document.getElementById('stat-max').textContent = max.toFixed(2);
+                document.getElementById('stat-latest').textContent = this.history[0].totalScore.toFixed(2);
+
+                listEl.innerHTML = this.history.map((r, i) => {
+                    const badge = r.totalScore >= 8
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : (r.totalScore >= 5 ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700');
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 ${badge}">
+                                    <span class="text-lg font-extrabold leading-none">${r.totalScore.toFixed(2)}</span>
+                                    <span class="text-[10px] font-semibold mt-0.5">điểm</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm sm:text-base">
+                                        Lần thi #${this.history.length - i}
+                                        <span class="font-normal text-xs text-slate-500 ml-1">(${r.dateStr})</span>
+                                    </h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                                        Phần I: <strong>${r.p1Score.toFixed(2)}đ</strong> (${r.p1Correct}/15) •
+                                        Phần II: <strong>${r.p2Score.toFixed(2)}đ</strong> (${r.p2Correct}/16 ý) •
+                                        Thời gian: <strong>${this.formatTime(r.duration)}</strong>
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="app.reviewHistoryItem('${r.id}')" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors shrink-0">
+                                Xem lại chi tiết
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            confirmClearHistory() {
+                this.openModal(
+                    'Xóa toàn bộ lịch sử thi?',
+                    'Tất cả các lần thi đã lưu sẽ bị xóa khỏi trình duyệt này.',
+                    () => {
+                        this.history = [];
+                        this.saveState();
+                        this.updateHistoryBadge();
+                        this.renderHistory();
+                    }
+                );
+            },
+
+            updateHistoryBadge() {
+                const badge = document.getElementById('history-badge');
+                if (this.history.length > 0) {
+                    badge.textContent = this.history.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            },
+
+            openModal(title, message, onConfirm) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                this.modalCallback = onConfirm;
+                document.getElementById('modal-confirm-btn').onclick = () => {
+                    this.closeModal();
+                    if (this.modalCallback) this.modalCallback();
+                };
+                document.getElementById('modal-overlay').classList.remove('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('modal-overlay').classList.add('hidden');
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
